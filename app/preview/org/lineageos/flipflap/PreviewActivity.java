@@ -184,19 +184,19 @@ public class PreviewActivity extends AppCompatActivity {
         final List<Notification> list = new ArrayList<>();
         if (mNotified) {
             packages.add("com.google.android.gm");
-            list.add(fake("Sam", "Lunch tomorrow?"));
+            list.add(fake("Sam", "Lunch tomorrow?", R.drawable.ic_call_answer));
             packages.add("com.whatsapp");
-            list.add(fake("Family", "Photos from the weekend"));
+            list.add(fake("Family", "Photos from the weekend", R.drawable.ic_ring_icon));
             packages.add("com.android.email");
-            list.add(fake("Delivery", "Your parcel arrives today"));
+            list.add(fake("Delivery", "Your parcel arrives today", R.drawable.ic_alarm_small));
         }
         mCover.showNotifications(packages, list);
     }
 
     @SuppressWarnings("deprecation")
-    private Notification fake(String title, String text) {
+    private Notification fake(String title, String text, int icon) {
         return new Notification.Builder(this, "preview")
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(icon)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setPriority(Notification.PRIORITY_HIGH)
