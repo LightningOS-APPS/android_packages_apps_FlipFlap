@@ -100,6 +100,7 @@ public class CircleBatteryView extends View {
         mArcPaint.setStyle(Style.STROKE);
         mArcPaint.setStrokeWidth(ring);
         mArcPaint.setStrokeCap(Paint.Cap.ROUND);
+        mArcPaint.setStrokeJoin(Paint.Join.ROUND);
         mArcPaint.setColor(context.getColor(R.color.cover_primary));
         mTextPaint.setColor(context.getColor(R.color.cover_primary));
         mTextPaint.setTextAlign(Paint.Align.CENTER);
@@ -139,18 +140,48 @@ public class CircleBatteryView extends View {
     @Override
     public void onDraw(Canvas canvas) {
         canvas.drawRGB(0, 0, 0);
-        // LightningOS: dark disc with a battery ring round the edge and the percentage on top
-        canvas.drawCircle(mCenterX, mCenterY, mRadius, mPaint);
+        // LightningOS: a wavy Material 3 "cookie" disc with the battery traced round its edge
+        // and the percentage on top. The cookie stays inside the cover's round window.
         final float inset = mTrackPaint.getStrokeWidth() / 2f + 2f;
-        mArcRect.set(mCenterX - mRadius + inset, mCenterY - mRadius + inset,
-                mCenterX + mRadius - inset, mCenterY + mRadius - inset);
-        canvas.drawOval(mArcRect, mTrackPaint);
+        buildCookie(mCookie, mRadius, 0f);
+        canvas.drawPath(mCookie, mPaint);
+        buildCookie(mRing, mRadius - inset, inset);
+        canvas.drawPath(mRing, mTrackPaint);
         if (mLevel >= 0 && FlipFlapUtils.showBatteryStatus(mContext)) {
-            canvas.drawArc(mArcRect, -90f, 360f * mLevel / 100f, false, mArcPaint);
+            mMeasure.setPath(mRing, false);
+            mArc.reset();
+            mMeasure.getSegment(0f, mMeasure.getLength() * mLevel / 100f, mArc, true);
+            canvas.drawPath(mArc, mArcPaint);
             mTextPaint.setColor(mArcPaint.getColor());
             canvas.drawText((mCharging ? "\u26A1 " : "") + mLevel + "%", mCenterX,
-                    mCenterY - mRadius + mTrackPaint.getStrokeWidth() + 26
+                    mCenterY - mRadius + mTrackPaint.getStrokeWidth() + 30
                             * mResources.getDisplayMetrics().density, mTextPaint);
         }
+    }
+
+    private static final int LOBES = 12;
+    private static final float DEPTH = 0.035f;
+    private final android.graphics.Path mCookie = new android.graphics.Path();
+    private final android.graphics.Path mRing = new android.graphics.Path();
+    private final android.graphics.Path mArc = new android.graphics.Path();
+    private final android.graphics.PathMeasure mMeasure = new android.graphics.PathMeasure();
+
+    /** Cookie outline whose bumps reach {@code outer}, starting at the top, clockwise. */
+    private void buildCookie(android.graphics.Path path, float outer, float unused) {
+        path.reset();
+        final float base = outer / (1f + DEPTH);
+        final int steps = 240;
+        for (int i = 0; i <= steps; i++) {
+            final double t = -Math.PI / 2 + 2 * Math.PI * i / steps;
+            final double r = base * (1 + DEPTH * Math.cos(LOBES * (t + Math.PI / 2)));
+            final float x = (float) (mCenterX + r * Math.cos(t));
+            final float y = (float) (mCenterY + r * Math.sin(t));
+            if (i == 0) {
+                path.moveTo(x, y);
+            } else {
+                path.lineTo(x, y);
+            }
+        }
+        path.close();
     }
 }
