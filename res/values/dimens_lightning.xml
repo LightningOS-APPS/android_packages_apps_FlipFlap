@@ -5,6 +5,6 @@
 -->
 <resources>
     <dimen name="cover_clock_size">76sp</dimen>
-    <dimen name="cover_button_height">56dp</dimen>
+    <dimen name="cover_button_height">52dp</dimen>
     <dimen name="cover_ring_width">6dp</dimen>
 </resources>

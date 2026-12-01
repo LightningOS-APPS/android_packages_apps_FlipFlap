@@ -20,11 +20,11 @@
 <resources>
     <string name="app_name">FlipFlap</string>
     <string name="notification_title">Smart cover detected</string>
-    <string name="alarm_label">ALARM</string>
+    <string name="alarm_label">Alarm</string>
     <string name="abbrev_wday_month_day_no_year">EEE, MMMM d</string>
-    <string name="answer_call">ANSWER</string>
-    <string name="ignore_call">IGNORE</string>
-    <string name="end_call">END CALL</string>
+    <string name="answer_call">Answer</string>
+    <string name="ignore_call">Decline</string>
+    <string name="end_call">End call</string>
     <string name="settings_name">Smart cover</string>
     <string name="settings_enable">Enable smart cover control</string>
     <string name="settings_summary">Control your accessory behaviour</string>

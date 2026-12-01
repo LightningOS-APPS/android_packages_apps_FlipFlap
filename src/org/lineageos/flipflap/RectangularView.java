@@ -102,6 +102,9 @@ public class RectangularView extends FlipFlapView {
         mCallActive = callState.isActive();
         mIncomingCallName.setText (mCallActive ? callState.getName() : null);
         mIncomingCallNumber.setText(mCallActive ? callState.getNumber() : null);
+        // LightningOS: no blank line when the caller isn't in contacts
+        mIncomingCallName.setVisibility(TextUtils.isEmpty(mIncomingCallName.getText())
+                ? View.GONE : View.VISIBLE);
         updateViewVisibility();
     }
 

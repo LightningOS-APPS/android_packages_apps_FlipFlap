@@ -80,6 +80,16 @@ public class CircleView extends FlipFlapView {
         mAlarmDismissButton.setOnClickListener(view -> dismissAlarm());
 
         mResources = context.getResources();
+        // LightningOS: the circle narrows towards the bottom, so leave out the ring icon
+        // and keep the Answer / Decline buttons inside the window
+        // (kept in place with no height, since the buttons are laid out below it)
+        final View ringIcon = mPhonePanel.findViewById(R.id.incoming_call_alert_icon);
+        final RelativeLayout.LayoutParams ringParams =
+                (RelativeLayout.LayoutParams) ringIcon.getLayoutParams();
+        ringParams.height = 0;
+        ringParams.topMargin = 0;
+        ringIcon.setLayoutParams(ringParams);
+        ringIcon.setVisibility(View.INVISIBLE);
     }
 
     @Override
@@ -106,6 +116,9 @@ public class CircleView extends FlipFlapView {
         mCallActive = callState.isActive();
         mIncomingCallName.setText (mCallActive ? callState.getName() : null);
         mIncomingCallNumber.setText(mCallActive ? callState.getNumber() : null);
+        // LightningOS: no blank line when the caller isn't in contacts
+        mIncomingCallName.setVisibility(TextUtils.isEmpty(mIncomingCallName.getText())
+                ? View.GONE : View.VISIBLE);
         updateViewVisibility();
     }
 
