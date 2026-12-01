@@ -71,6 +71,12 @@ public class FlipFlapSettingsFragment extends SettingsBasePreferenceFragment
         }
 
         switchBar.setChecked(isEventReceiverEnabled());
+
+        // LightningOS: What's new
+        findPreference("whats_new").setOnPreferenceClickListener(pref -> {
+            startActivity(new android.content.Intent(getContext(), ChangelogActivity.class));
+            return true;
+        });
     }
 
     @Override

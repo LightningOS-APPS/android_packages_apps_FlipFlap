@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lineageos.flipflap"
-    android:versionCode="1"
+    android:versionCode="2"
     android:versionName="1.0"
     android:sharedUserId="android.uid.system">
 
@@ -60,6 +60,12 @@
                 android:name="com.android.settings.summary"
                 android:resource="@string/settings_summary" />
         </activity>
+
+        <!-- LightningOS: "What's new" -->
+        <activity
+            android:name=".ChangelogActivity"
+            android:exported="false"
+            android:label="@string/whats_new" />
 
     </application>
 </manifest>

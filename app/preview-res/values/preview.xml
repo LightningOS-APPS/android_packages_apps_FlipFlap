@@ -5,7 +5,8 @@
 -->
 <!-- Gradle test build only: stand-ins for ROM resources and a made-up cover window. -->
 <resources>
-    <style name="Theme.SubSettingsBase.Expressive" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <!-- stand-in for the ROM's settings theme: Material 3 in the wallpaper colours -->
+    <style name="Theme.SubSettingsBase.Expressive" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar" />
 
     <!-- A rectangular window like an S-View cover, sized for the preview -->
     <dimen name="rectangular_window_top">40dp</dimen>

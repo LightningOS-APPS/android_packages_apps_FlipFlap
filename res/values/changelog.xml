@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_summary">See what changed in this version</string>
+    <string name="changelog_version">Version %1$s</string>
+
+    <!-- Newest first. Add a new array and list it in ChangelogActivity.java for each release. -->
+    <string name="changelog_1_0_title">LightningOS redesign</string>
+    <string-array name="changelog_1_0">
+        <item>New Material 3 Expressive cover screens in your wallpaper colours</item>
+        <item>Big rounded clock, date and a next-alarm pill on every cover</item>
+        <item>Circle covers: a wavy cookie shape with the battery traced round its edge</item>
+        <item>Window covers: rounded window with a battery bar and percentage</item>
+        <item>Notification icons on circle and window covers</item>
+        <item>Big Answer and Decline buttons for calls</item>
+        <item>Big Snooze and Stop buttons for alarms</item>
+        <item>Full-screen covers: notifications as rounded cards</item>
+        <item>Dot covers: battery in your accent colour</item>
+    </string-array>
+</resources>
