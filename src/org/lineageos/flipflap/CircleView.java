@@ -20,6 +20,8 @@
 
 package org.lineageos.flipflap;
 
+import java.util.List;
+
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
@@ -28,6 +30,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -40,6 +43,8 @@ public class CircleView extends FlipFlapView {
     private final NextAlarmPanel mNextAlarmPanel;
     private final AlarmPanel mAlarmPanel;
     private final PhonePanel mPhonePanel;
+    private final LinearLayout mNotificationIcons;
+    private boolean mHasNotifications;
     private final ImageButton mAlarmSnoozeButton;
     private final ImageButton mAlarmDismissButton;
     private final RelativeLayout mAnswerCallButton;
@@ -65,6 +70,7 @@ public class CircleView extends FlipFlapView {
         mNextAlarmPanel = findViewById(R.id.next_alarm_panel);
         mAlarmPanel = findViewById(R.id.alarm_panel);
         mPhonePanel = findViewById(R.id.phone_panel);
+        mNotificationIcons = findViewById(R.id.notification_icons);
 
         mIncomingCallName = findViewById(R.id.incoming_call_name);
         mIncomingCallNumber = findViewById(R.id.incoming_call_number);
@@ -116,6 +122,19 @@ public class CircleView extends FlipFlapView {
     @Override
     protected boolean supportsCallActions() {
         return true;
+    }
+
+    // LightningOS: show which apps have notifications under the date
+    @Override
+    protected boolean supportsNotifications() {
+        return true;
+    }
+
+    @Override
+    protected void showNotifications(List<String> packages,
+            List<android.app.Notification> notifications) {
+        mHasNotifications = fillNotificationIcons(mNotificationIcons, packages, notifications);
+        updateViewVisibility();
     }
 
     @Override
@@ -207,6 +226,8 @@ public class CircleView extends FlipFlapView {
 
     private void updateViewVisibility() {
         String nextAlarm = mNextAlarmPanel.getNextAlarm();
+        mNotificationIcons.setVisibility(mHasNotifications && !mRinging && !mCallActive
+                && !mAlarmActive ? View.VISIBLE : View.GONE);
         mClockPanel.setVisibility(View.VISIBLE);
 
         if (mRinging || mCallActive) {

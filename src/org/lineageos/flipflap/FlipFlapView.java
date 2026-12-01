@@ -132,6 +132,61 @@ public class FlipFlapView extends FrameLayout {
     }
 
     protected void updateNotifications(List<StatusBarNotification> notifications) {
+        // LightningOS: hand the notifications to showNotifications() by default
+        final List<String> packages = new java.util.ArrayList<>();
+        final List<Notification> list = new java.util.ArrayList<>();
+        for (StatusBarNotification sbn : notifications) {
+            packages.add(sbn.getPackageName());
+            list.add(sbn.getNotification());
+        }
+        showNotifications(packages, list);
+    }
+
+    /**
+     * LightningOS: fills a row with one icon per app that has notifications (at most five,
+     * then "+n"). Returns true if anything was added.
+     */
+    protected boolean fillNotificationIcons(android.widget.LinearLayout row,
+            List<String> packages, List<Notification> notifications) {
+        row.removeAllViews();
+        final java.util.LinkedHashMap<String, Notification> byApp =
+                new java.util.LinkedHashMap<>();
+        for (int i = 0; i < notifications.size(); i++) {
+            final String pkg = packages.get(i);
+            if (!FlipFlapUtils.OUR_PACKAGE_NAME.equals(pkg) && !byApp.containsKey(pkg)) {
+                byApp.put(pkg, notifications.get(i));
+            }
+        }
+        final int size = (int) (22 * getResources().getDisplayMetrics().density);
+        final int gap = (int) (6 * getResources().getDisplayMetrics().density);
+        int shown = 0;
+        for (Notification n : byApp.values()) {
+            if (shown == 5) {
+                break;
+            }
+            final android.graphics.drawable.Icon icon = n.getSmallIcon();
+            if (icon == null) {
+                continue;
+            }
+            final android.widget.ImageView view = new android.widget.ImageView(getContext());
+            view.setImageDrawable(icon.loadDrawable(getContext()));
+            view.setImageTintList(getContext().getColorStateList(R.color.cover_on_surface));
+            final android.widget.LinearLayout.LayoutParams lp =
+                    new android.widget.LinearLayout.LayoutParams(size, size);
+            lp.setMarginStart(gap);
+            lp.setMarginEnd(gap);
+            row.addView(view, lp);
+            shown++;
+        }
+        if (byApp.size() > shown && shown > 0) {
+            final android.widget.TextView more = new android.widget.TextView(getContext());
+            more.setText("+" + (byApp.size() - shown));
+            more.setTextColor(getContext().getColor(R.color.cover_on_surface_variant));
+            more.setTextSize(14);
+            more.setPadding(gap, 0, gap, 0);
+            row.addView(more);
+        }
+        return shown > 0;
     }
 
     /**
