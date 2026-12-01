@@ -50,14 +50,18 @@ public class CallState {
         } else {
             Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
                     Uri.encode(number));
-            Cursor cursor = context.getContentResolver().query(uri, DISPLAY_NAME, number, null,
-                    null);
-            if (cursor != null) {
-                mName = cursor.moveToFirst() ? cursor.getString(0) : "";
-                cursor.close();
-            } else {
-                mName = "";
+            String name = "";
+            try {
+                Cursor cursor = context.getContentResolver().query(uri, DISPLAY_NAME, number,
+                        null, null);
+                if (cursor != null) {
+                    name = cursor.moveToFirst() ? cursor.getString(0) : "";
+                    cursor.close();
+                }
+            } catch (SecurityException e) {
+                // LightningOS: no contacts permission (test build preview)
             }
+            mName = name;
 
             mNumber = number;
         }

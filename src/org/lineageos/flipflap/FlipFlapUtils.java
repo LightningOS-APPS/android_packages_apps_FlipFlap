@@ -24,13 +24,18 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
-import com.android.internal.util.ArrayUtils;
 
 import lineageos.hardware.LineageHardwareManager;
 
 public class FlipFlapUtils {
 
     static final String OUR_PACKAGE_NAME = "org.lineageos.flipflap";
+
+    /**
+     * LightningOS: true in the Gradle test build's preview screen. Cover views then skip
+     * everything that needs system rights (sleeping the screen, phone state, call control).
+     */
+    static boolean sPreview = false;
 
     static final String ACTION_COVER_CLOSED = "org.lineageos.flipflap.COVER_CLOSED";
     static final String ACTION_ALARM_ALERT = "com.android.deskclock.ALARM_ALERT";
@@ -78,7 +83,12 @@ public class FlipFlapUtils {
     }
 
     public static boolean showsChargingStatus(int cover) {
-        return ArrayUtils.contains(COVER_TYPES_WITH_CHARGING_INDICATION, cover);
+        for (int type : COVER_TYPES_WITH_CHARGING_INDICATION) {
+            if (type == cover) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static SharedPreferences getPreferences(Context context) {

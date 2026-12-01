@@ -32,6 +32,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.BatteryManager;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.os.PowerManager;
 import android.os.Process;
@@ -154,11 +155,23 @@ public class FlipFlapView extends FrameLayout {
     }
 
     protected void acceptRingingCall() {
+        if (FlipFlapUtils.sPreview) {
+            // preview: pretend the call was answered
+            mCallState = new CallState(getContext(), TelephonyManager.CALL_STATE_OFFHOOK,
+                    mCallState.getNumber());
+            updateCallState(mCallState);
+            return;
+        }
         mTelecomManager.acceptRingingCall();
         mWakeLock.release();
     }
 
     protected void endCall() {
+        if (FlipFlapUtils.sPreview) {
+            mCallState = new CallState(getContext(), TelephonyManager.CALL_STATE_IDLE, null);
+            updateCallState(mCallState);
+            return;
+        }
         mTelecomManager.endCall();
         mWakeLock.release();
     }
@@ -167,7 +180,8 @@ public class FlipFlapView extends FrameLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
 
-        mCallState = new CallState(getContext(), mTelephonyManager.getCallState(), null);
+        mCallState = new CallState(getContext(), FlipFlapUtils.sPreview
+                ? TelephonyManager.CALL_STATE_IDLE : mTelephonyManager.getCallState(), null);
         updateCallState(mCallState);
         if (mCallState.isRinging() && !mWakeLock.isHeld()) {
             mWakeLock.acquire();
@@ -181,7 +195,7 @@ public class FlipFlapView extends FrameLayout {
         filter.addAction(Intent.ACTION_SCREEN_ON);
         getContext().registerReceiver(mReceiver, filter, ContextCompat.RECEIVER_EXPORTED);
 
-        if (supportsNotifications()) {
+        if (supportsNotifications() && !FlipFlapUtils.sPreview) {
             try {
                 mNotificationListener.registerAsSystemService(getContext(),
                         new ComponentName(getContext(), getClass()), UserHandle.USER_ALL);
@@ -208,7 +222,7 @@ public class FlipFlapView extends FrameLayout {
         restoreSecurityViewState();
         restoreHighTouchSensitivity();
 
-        if (supportsNotifications()) {
+        if (supportsNotifications() && mNotificationListenerRegistered) {
             try {
                 mNotificationListener.unregisterAsSystemService();
                 mNotificationListenerRegistered = false;
@@ -224,7 +238,9 @@ public class FlipFlapView extends FrameLayout {
             }
         }
 
-        mPowerManager.wakeUp(SystemClock.uptimeMillis(), "Cover Opened");
+        if (!FlipFlapUtils.sPreview) {
+            mPowerManager.wakeUp(SystemClock.uptimeMillis(), "Cover Opened");
+        }
         if(mWakeLock.isHeld()) {
             mWakeLock.release();
         }
@@ -265,7 +281,7 @@ public class FlipFlapView extends FrameLayout {
             new GestureDetector.SimpleOnGestureListener() {
         @Override
         public boolean onDoubleTap(MotionEvent e) {
-            if (mPowerManager.isInteractive() && !mAlarmActive) {
+            if (mPowerManager.isInteractive() && !mAlarmActive && !FlipFlapUtils.sPreview) {
                 mPowerManager.goToSleep(SystemClock.uptimeMillis());
             }
             return true;
@@ -364,6 +380,9 @@ public class FlipFlapView extends FrameLayout {
 
     private void postScreenOff() {
         mHandler.removeCallbacksAndMessages(null);
+        if (FlipFlapUtils.sPreview) {
+            return;
+        }
         int timeout = FlipFlapUtils.getTimeout(mContext, mBatteryManager.isCharging());
         if (mPowerManager.isInteractive() && timeout != FlipFlapUtils.DELAYED_SCREEN_OFF_NEVER) {
             Message msg = Message.obtain();
@@ -379,7 +398,7 @@ public class FlipFlapView extends FrameLayout {
         mHandler.sendMessageDelayed(message, 1500);
     }
 
-    private final Handler mHandler = new Handler(true /*async*/) {
+    private final Handler mHandler = new Handler(Looper.getMainLooper()) {
         @Override
         public void handleMessage(Message msg) {
             switch (msg.what) {

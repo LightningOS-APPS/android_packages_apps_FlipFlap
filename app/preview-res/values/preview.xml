@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Gradle test build only: stand-ins for ROM resources and a made-up cover window. -->
+<resources>
+    <style name="Theme.SubSettingsBase.Expressive" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <!-- A rectangular window like an S-View cover, sized for the preview -->
+    <dimen name="rectangular_window_top">40dp</dimen>
+    <dimen name="rectangular_window_left">24dp</dimen>
+    <dimen name="rectangular_window_width">312dp</dimen>
+    <dimen name="rectangular_window_height">420dp</dimen>
+</resources>
