@@ -20,6 +20,7 @@
 
 package org.lineageos.flipflap;
 
+import android.app.Notification;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -131,6 +132,13 @@ public class FlipFlapView extends FrameLayout {
     }
 
     protected void updateNotifications(List<StatusBarNotification> notifications) {
+    }
+
+    /**
+     * LightningOS: shows made-up notifications (package name, notification) in the test
+     * build's preview, where real StatusBarNotifications can't be created.
+     */
+    protected void showNotifications(List<String> packages, List<Notification> notifications) {
     }
 
     protected void updateAlarmState(boolean active) {

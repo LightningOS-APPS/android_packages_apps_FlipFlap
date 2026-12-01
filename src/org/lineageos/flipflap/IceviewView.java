@@ -75,14 +75,27 @@ public class IceviewView extends FlipFlapView {
 
     @Override
     protected void updateNotifications(List<StatusBarNotification> notifications) {
-        mNotificationsView.removeAllViews();
+        final List<String> packages = new java.util.ArrayList<>();
+        final List<android.app.Notification> list = new java.util.ArrayList<>();
         for (StatusBarNotification sbn : notifications) {
-            if (shouldShowNotification(sbn)) {
-                IceviewNotificationView inv = (IceviewNotificationView) inflate(getContext(),
-                        R.layout.iceview_notification_view, null);
-                inv.setNotification(sbn.getNotification());
-                mNotificationsView.addView(inv);
+            packages.add(sbn.getPackageName());
+            list.add(sbn.getNotification());
+        }
+        showNotifications(packages, list);
+    }
+
+    @Override
+    protected void showNotifications(List<String> packages,
+            List<android.app.Notification> notifications) {
+        mNotificationsView.removeAllViews();
+        for (int i = 0; i < notifications.size(); i++) {
+            if (FlipFlapUtils.OUR_PACKAGE_NAME.equals(packages.get(i))) {
+                continue;
             }
+            IceviewNotificationView inv = (IceviewNotificationView) inflate(getContext(),
+                    R.layout.iceview_notification_view, null);
+            inv.setNotification(notifications.get(i));
+            mNotificationsView.addView(inv);
         }
     }
 

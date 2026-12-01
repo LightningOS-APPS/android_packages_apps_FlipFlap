@@ -158,11 +158,23 @@ public class DotcaseView extends FlipFlapView {
 
     @Override
     protected void updateNotifications(List<StatusBarNotification> notifications) {
-        mNotifications.clear();
+        final List<String> packages = new java.util.ArrayList<>();
+        final List<android.app.Notification> list = new java.util.ArrayList<>();
         for (StatusBarNotification sbn : notifications) {
-            Notification notification = DotcaseConstants.notificationMap.get(sbn.getPackageName());
+            packages.add(sbn.getPackageName());
+            list.add(sbn.getNotification());
+        }
+        showNotifications(packages, list);
+    }
+
+    @Override
+    protected void showNotifications(List<String> packages,
+            List<android.app.Notification> notifications) {
+        mNotifications.clear();
+        for (int i = 0; i < notifications.size(); i++) {
+            Notification notification = DotcaseConstants.notificationMap.get(packages.get(i));
             if (notification != null && !mNotifications.contains(notification)) {
-                if (sbn.getNotification().priority < android.app.Notification.PRIORITY_DEFAULT) {
+                if (notifications.get(i).priority < android.app.Notification.PRIORITY_DEFAULT) {
                     continue;
                 }
                 mNotifications.add(notification);

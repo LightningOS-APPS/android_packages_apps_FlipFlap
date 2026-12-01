@@ -180,25 +180,27 @@ public class PreviewActivity extends AppCompatActivity {
 
     private void toggleNotifications() {
         mNotified = !mNotified;
-        final List<StatusBarNotification> list = new ArrayList<>();
+        final List<String> packages = new ArrayList<>();
+        final List<Notification> list = new ArrayList<>();
         if (mNotified) {
-            list.add(fake("com.google.android.gm", "Sam", "Lunch tomorrow?"));
-            list.add(fake("com.whatsapp", "Family", "Photos from the weekend"));
-            list.add(fake("com.android.email", "Delivery", "Your parcel arrives today"));
+            packages.add("com.google.android.gm");
+            list.add(fake("Sam", "Lunch tomorrow?"));
+            packages.add("com.whatsapp");
+            list.add(fake("Family", "Photos from the weekend"));
+            packages.add("com.android.email");
+            list.add(fake("Delivery", "Your parcel arrives today"));
         }
-        mCover.updateNotifications(list);
+        mCover.showNotifications(packages, list);
     }
 
     @SuppressWarnings("deprecation")
-    private StatusBarNotification fake(String pkg, String title, String text) {
-        final Notification n = new Notification.Builder(this, "preview")
+    private Notification fake(String title, String text) {
+        return new Notification.Builder(this, "preview")
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setPriority(Notification.PRIORITY_HIGH)
                 .build();
-        return new StatusBarNotification(pkg, pkg, title.hashCode(), null, Process.myUid(), 0,
-                n, Process.myUserHandle(), null, System.currentTimeMillis());
     }
 
     @Override
