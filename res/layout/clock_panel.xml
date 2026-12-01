@@ -17,8 +17,7 @@
  Also add information on how to contact you by electronic and paper mail.
 
 -->
-
-<!-- digital clock for the digital widget -->
+<!-- LightningOS: big rounded clock -->
 <org.lineageos.flipflap.ClockPanel xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -27,7 +26,6 @@
     android:baselineAligned="false"
     android:background="@android:color/transparent" >
 
-    <!-- Digital clock -->
     <LinearLayout
         android:id="@+id/digital_clock"
         android:layout_width="wrap_content"
@@ -36,15 +34,14 @@
         android:layoutDirection="ltr"
         android:layout_gravity="center_horizontal|top" >
 
-        <!-- Time -->
         <TextClock
             android:id="@+id/the_clock"
-            style="@style/widget_medium_light"
+            style="@style/cover_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:baselineAligned="true"
-            android:maxLines="1"
             android:layout_gravity="top|center"
-            android:textColor="@color/clock_white" />
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:maxLines="1" />
     </LinearLayout>
 </org.lineageos.flipflap.ClockPanel>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <dimen name="cover_clock_size">76sp</dimen>
+    <dimen name="cover_button_height">56dp</dimen>
+    <dimen name="cover_ring_width">6dp</dimen>
+</resources>

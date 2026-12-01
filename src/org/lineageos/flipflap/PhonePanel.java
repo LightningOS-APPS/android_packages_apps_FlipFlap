@@ -22,6 +22,7 @@ package org.lineageos.flipflap;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.RelativeLayout;
 
 public class PhonePanel extends RelativeLayout {
@@ -37,5 +38,28 @@ public class PhonePanel extends RelativeLayout {
 
     public PhonePanel(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+    }
+
+    /**
+     * LightningOS: while ringing, Answer and Decline sit side by side in the middle; during
+     * a call only End call shows, so centre it.
+     */
+    public void layoutButtons(boolean ringing) {
+        final View ignore = findViewById(R.id.ignore_button);
+        if (ignore == null) {
+            return;
+        }
+        final RelativeLayout.LayoutParams lp =
+                (RelativeLayout.LayoutParams) ignore.getLayoutParams();
+        if (ringing) {
+            lp.removeRule(RelativeLayout.CENTER_HORIZONTAL);
+            lp.addRule(RelativeLayout.END_OF, R.id.phone_center);
+            lp.setMarginStart((int) (6 * getResources().getDisplayMetrics().density));
+        } else {
+            lp.removeRule(RelativeLayout.END_OF);
+            lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
+            lp.setMarginStart(0);
+        }
+        ignore.setLayoutParams(lp);
     }
 }

@@ -41,6 +41,13 @@ public class RectangularBatteryView extends View {
     private final Context mContext;
     private final Resources mResources;
     private final Paint mPaint;
+    // LightningOS: battery ring and percentage
+    private final Paint mTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mArcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.RectF mArcRect = new android.graphics.RectF();
+    private int mLevel = -1;
+    private boolean mCharging;
     private Rect mRect;
 
     private boolean mBatteryStateReceiverRegistered;
@@ -52,14 +59,16 @@ public class RectangularBatteryView extends View {
             boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                     status == BatteryManager.BATTERY_STATUS_FULL;
 
-            if (!FlipFlapUtils.showBatteryStatus(mContext)) {
-                mPaint.setColor(mResources.getColor(R.color.full_bat_bg, context.getTheme()));
-            } else if (isCharging) {
-                mPaint.setColor(mResources.getColor(R.color.charge_bat_bg, context.getTheme()));
-            } else if (level >= 15) {
-                mPaint.setColor(mResources.getColor(R.color.full_bat_bg, context.getTheme()));
+            // LightningOS: keep the level and pick the ring colour
+            int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            mLevel = (level < 0 || scale <= 0) ? -1 : level * 100 / scale;
+            mCharging = isCharging;
+            if (isCharging) {
+                mArcPaint.setColor(mContext.getColor(R.color.cover_answer));
+            } else if (mLevel >= 0 && mLevel < 15) {
+                mArcPaint.setColor(mContext.getColor(R.color.cover_alert));
             } else {
-                mPaint.setColor(mResources.getColor(R.color.low_bat_bg, context.getTheme()));
+                mArcPaint.setColor(mContext.getColor(R.color.cover_primary));
             }
             postInvalidate();
         }
@@ -82,6 +91,20 @@ public class RectangularBatteryView extends View {
         mPaint.setAntiAlias(true);
         mPaint.setStyle(Style.FILL);
         mResources = mContext.getResources();
+        mPaint.setColor(context.getColor(R.color.cover_container));
+        final float ring = mResources.getDimension(R.dimen.cover_ring_width);
+        mTrackPaint.setStyle(Style.STROKE);
+        mTrackPaint.setStrokeWidth(ring);
+        mTrackPaint.setColor(context.getColor(R.color.cover_container_high));
+        mArcPaint.setStyle(Style.STROKE);
+        mArcPaint.setStrokeWidth(ring);
+        mArcPaint.setStrokeCap(Paint.Cap.ROUND);
+        mArcPaint.setColor(context.getColor(R.color.cover_primary));
+        mTextPaint.setColor(context.getColor(R.color.cover_primary));
+        mTextPaint.setTextAlign(Paint.Align.CENTER);
+        mTextPaint.setTextSize(13 * mResources.getDisplayMetrics().scaledDensity);
+        mTextPaint.setTypeface(android.graphics.Typeface.create("sans-serif-medium",
+                android.graphics.Typeface.NORMAL));
     }
 
     @Override
@@ -115,6 +138,23 @@ public class RectangularBatteryView extends View {
     @Override
     public void onDraw(Canvas canvas) {
         canvas.drawRGB(0, 0, 0);
-        canvas.drawRect(mRect, mPaint);
+        // LightningOS: rounded dark window with a battery bar along the bottom and the
+        // percentage in the top corner
+        final float d = mResources.getDisplayMetrics().density;
+        mArcRect.set(mRect);
+        canvas.drawRoundRect(mArcRect, 24 * d, 24 * d, mPaint);
+        if (mLevel >= 0 && FlipFlapUtils.showBatteryStatus(mContext)) {
+            final float bar = mTrackPaint.getStrokeWidth();
+            final float y = mRect.bottom - 14 * d;
+            final float left = mRect.left + 24 * d;
+            final float right = mRect.right - 24 * d;
+            mTrackPaint.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawLine(left, y, right, y, mTrackPaint);
+            canvas.drawLine(left, y, left + (right - left) * mLevel / 100f, y, mArcPaint);
+            mTextPaint.setColor(mArcPaint.getColor());
+            mTextPaint.setTextAlign(Paint.Align.RIGHT);
+            canvas.drawText((mCharging ? "\u26A1 " : "") + mLevel + "%", right,
+                    mRect.top + 26 * d, mTextPaint);
+        }
     }
 }

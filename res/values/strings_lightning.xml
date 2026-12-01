@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_dismiss">Stop alarm</string>
+</resources>

@@ -40,6 +40,13 @@ public class CircleBatteryView extends View {
     private final Context mContext;
     private final Resources mResources;
     private final Paint mPaint;
+    // LightningOS: battery ring and percentage
+    private final Paint mTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mArcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.RectF mArcRect = new android.graphics.RectF();
+    private int mLevel = -1;
+    private boolean mCharging;
     private float mCenterX;
     private float mCenterY;
     private float mRadius;
@@ -53,14 +60,16 @@ public class CircleBatteryView extends View {
             boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                     status == BatteryManager.BATTERY_STATUS_FULL;
 
-            if (!FlipFlapUtils.showBatteryStatus(mContext)) {
-                mPaint.setColor(mResources.getColor(R.color.full_bat_bg, context.getTheme()));
-            } else if (isCharging) {
-                mPaint.setColor(mResources.getColor(R.color.charge_bat_bg, context.getTheme()));
-            } else if (level >= 15) {
-                mPaint.setColor(mResources.getColor(R.color.full_bat_bg, context.getTheme()));
+            // LightningOS: keep the level and pick the ring colour
+            int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            mLevel = (level < 0 || scale <= 0) ? -1 : level * 100 / scale;
+            mCharging = isCharging;
+            if (isCharging) {
+                mArcPaint.setColor(mContext.getColor(R.color.cover_answer));
+            } else if (mLevel >= 0 && mLevel < 15) {
+                mArcPaint.setColor(mContext.getColor(R.color.cover_alert));
             } else {
-                mPaint.setColor(mResources.getColor(R.color.low_bat_bg, context.getTheme()));
+                mArcPaint.setColor(mContext.getColor(R.color.cover_primary));
             }
             postInvalidate();
         }
@@ -83,6 +92,20 @@ public class CircleBatteryView extends View {
         mPaint.setAntiAlias(true);
         mPaint.setStyle(Style.FILL);
         mResources = mContext.getResources();
+        mPaint.setColor(context.getColor(R.color.cover_container));
+        final float ring = mResources.getDimension(R.dimen.cover_ring_width);
+        mTrackPaint.setStyle(Style.STROKE);
+        mTrackPaint.setStrokeWidth(ring);
+        mTrackPaint.setColor(context.getColor(R.color.cover_container_high));
+        mArcPaint.setStyle(Style.STROKE);
+        mArcPaint.setStrokeWidth(ring);
+        mArcPaint.setStrokeCap(Paint.Cap.ROUND);
+        mArcPaint.setColor(context.getColor(R.color.cover_primary));
+        mTextPaint.setColor(context.getColor(R.color.cover_primary));
+        mTextPaint.setTextAlign(Paint.Align.CENTER);
+        mTextPaint.setTextSize(13 * mResources.getDisplayMetrics().scaledDensity);
+        mTextPaint.setTypeface(android.graphics.Typeface.create("sans-serif-medium",
+                android.graphics.Typeface.NORMAL));
     }
 
     @Override
@@ -116,6 +139,18 @@ public class CircleBatteryView extends View {
     @Override
     public void onDraw(Canvas canvas) {
         canvas.drawRGB(0, 0, 0);
+        // LightningOS: dark disc with a battery ring round the edge and the percentage on top
         canvas.drawCircle(mCenterX, mCenterY, mRadius, mPaint);
+        final float inset = mTrackPaint.getStrokeWidth() / 2f + 2f;
+        mArcRect.set(mCenterX - mRadius + inset, mCenterY - mRadius + inset,
+                mCenterX + mRadius - inset, mCenterY + mRadius - inset);
+        canvas.drawOval(mArcRect, mTrackPaint);
+        if (mLevel >= 0 && FlipFlapUtils.showBatteryStatus(mContext)) {
+            canvas.drawArc(mArcRect, -90f, 360f * mLevel / 100f, false, mArcPaint);
+            mTextPaint.setColor(mArcPaint.getColor());
+            canvas.drawText((mCharging ? "\u26A1 " : "") + mLevel + "%", mCenterX,
+                    mCenterY - mRadius + mTrackPaint.getStrokeWidth() + 26
+                            * mResources.getDisplayMetrics().density, mTextPaint);
+        }
     }
 }

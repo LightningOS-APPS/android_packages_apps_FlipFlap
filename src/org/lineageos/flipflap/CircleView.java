@@ -185,6 +185,7 @@ public class CircleView extends FlipFlapView {
             mPhonePanel.setVisibility(View.VISIBLE);
             mDatePanel.setVisibility(View.GONE);
             mNextAlarmPanel.setVisibility(View.GONE);
+            mPhonePanel.layoutButtons(mRinging);
             if (mRinging) {
                 mAnswerCallButton.setVisibility(View.VISIBLE);
                 mEndCallText.setText(getResources().getString(R.string.ignore_call));

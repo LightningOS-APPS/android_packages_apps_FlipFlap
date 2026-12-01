@@ -119,6 +119,7 @@ public class RectangularView extends FlipFlapView {
             mNextAlarmPanel.setVisibility(View.GONE);
             mAlarmPanel.setVisibility(View.GONE);
             mPhonePanel.setVisibility(View.VISIBLE);
+            mPhonePanel.layoutButtons(mRinging);
             if (mRinging) {
                 mAnswerCallButton.setVisibility(View.VISIBLE);
                 mEndCallText.setText(getResources().getString(R.string.ignore_call));

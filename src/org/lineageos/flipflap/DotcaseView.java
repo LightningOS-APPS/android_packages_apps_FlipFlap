@@ -366,12 +366,13 @@ public class DotcaseView extends FlipFlapView {
         int fillDots = (int)Math.round((level * 100) / 4.34);
         int color;
 
+        // LightningOS: wallpaper accent when fine, amber when getting low, soft red when low
         if (level >= .50) {
-            color = Color.GREEN;
+            color = mContext.getColor(R.color.cover_primary);
         } else if (level >= .25) {
-            color = mContext.getResources().getColor(R.color.dotcase_color_orange);
+            color = mContext.getColor(R.color.cover_warning);
         } else {
-            color = Color.RED;
+            color = mContext.getColor(R.color.cover_alert);
         }
 
         for (int i = 0; i < fillDots; i++) {

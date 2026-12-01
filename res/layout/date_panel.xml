@@ -4,13 +4,11 @@
     android:layout_height="wrap_content"
     android:gravity="center" >
 
-    <!-- Date -->
     <TextClock
         android:id="@+id/date_regular"
-        style="@style/label_thin"
+        style="@style/cover_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:textColor="@color/clock_white" />
+        android:gravity="center" />
 </org.lineageos.flipflap.DatePanel>

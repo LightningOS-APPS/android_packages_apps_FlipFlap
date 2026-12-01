@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- LightningOS: Material 3 cover colours (always dark). values-v31 uses the wallpaper colours. -->
+<resources>
+    <color name="cover_container">#141419</color>
+    <color name="cover_container_high">#2A2A33</color>
+    <color name="cover_primary">#B8C4FF</color>
+    <color name="cover_on_primary">#202C61</color>
+    <color name="cover_primary_container">#374379</color>
+    <color name="cover_on_primary_container">#DDE1FF</color>
+    <color name="cover_on_surface">#E4E1E9</color>
+    <color name="cover_on_surface_variant">#C6C5D0</color>
+    <color name="cover_answer">#7BDB97</color>
+    <color name="cover_on_answer">#00391C</color>
+    <color name="cover_decline">#93000A</color>
+    <color name="cover_on_decline">#FFDAD6</color>
+    <color name="cover_alert">#FFB4AB</color>
+    <color name="cover_warning">#FFB95C</color>
+</resources>

@@ -42,6 +42,10 @@ public class IceviewView extends FlipFlapView {
         mClockPanel.bringToFront();
 
         mNotificationsView = findViewById(R.id.iceview_notifications);
+        // LightningOS: only show the next-alarm pill when an alarm is set
+        final NextAlarmPanel nextAlarm = findViewById(R.id.next_alarm_panel);
+        nextAlarm.setVisibility(android.text.TextUtils.isEmpty(nextAlarm.getNextAlarm())
+                ? View.GONE : View.VISIBLE);
     }
 
     @Override
