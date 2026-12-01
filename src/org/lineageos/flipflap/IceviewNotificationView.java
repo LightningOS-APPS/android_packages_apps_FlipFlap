@@ -55,6 +55,9 @@ public class IceviewNotificationView extends LinearLayout {
         if (icon != null) {
             Drawable drawable = icon.loadDrawable(mContext);
             iconView.setImageDrawable(drawable);
+            // LightningOS: small icons are one-colour masks, so tint them to stay visible
+            iconView.setImageTintList(largeIcon != null ? null
+                    : mContext.getColorStateList(R.color.cover_on_surface));
         }
     }
 }

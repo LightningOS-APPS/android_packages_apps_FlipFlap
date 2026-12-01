@@ -39,7 +39,8 @@ public class IceviewView extends FlipFlapView {
         inflate(context, R.layout.iceview_view, this);
 
         mClockPanel = findViewById(R.id.clock_panel);
-        mClockPanel.bringToFront();
+        // LightningOS: no bringToFront() here; in this stacked layout it moved the clock to
+        // the bottom
 
         mNotificationsView = findViewById(R.id.iceview_notifications);
         // LightningOS: only show the next-alarm pill when an alarm is set

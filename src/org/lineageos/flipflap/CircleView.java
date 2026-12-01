@@ -90,6 +90,22 @@ public class CircleView extends FlipFlapView {
         ringParams.topMargin = 0;
         ringIcon.setLayoutParams(ringParams);
         ringIcon.setVisibility(View.INVISIBLE);
+        // the same for the alarm: drop the bell icon and make Snooze / Stop round buttons
+        final View bell = mAlarmPanel.findViewById(R.id.alarm_alert_icon);
+        final RelativeLayout.LayoutParams bellParams =
+                (RelativeLayout.LayoutParams) bell.getLayoutParams();
+        bellParams.height = 0;
+        bellParams.topMargin = 0;
+        bell.setLayoutParams(bellParams);
+        bell.setVisibility(View.INVISIBLE);
+        final int round = mResources.getDimensionPixelSize(R.dimen.cover_button_height);
+        for (View button : new View[] { mAlarmSnoozeButton, mAlarmDismissButton }) {
+            final RelativeLayout.LayoutParams lp =
+                    (RelativeLayout.LayoutParams) button.getLayoutParams();
+            lp.width = round + round / 3;
+            lp.topMargin = round / 4;
+            button.setLayoutParams(lp);
+        }
     }
 
     @Override
